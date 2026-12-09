@@ -20,6 +20,10 @@ Manages a VictoriaMetrics-hosted Alertmanager notifier in VictoriaMetrics Cloud.
 - `config` (String) Alertmanager configuration in YAML format.
 - `name` (String) Human-readable name of the notifier.
 
+### Optional
+
+- `templates` (String) Custom Alertmanager notification template content, referenced from config as custom.tmpl in its templates: list.
+
 ### Read-Only
 
 - `created_at` (String) Timestamp of notifier creation.

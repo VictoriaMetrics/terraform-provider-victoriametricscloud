@@ -40,6 +40,7 @@ type cloudAlertmanagerResourceModel struct {
 	Notifier  types.Object `tfsdk:"notifier"`
 	Name      types.String `tfsdk:"name"`
 	Config    types.String `tfsdk:"config"`
+	Templates types.String `tfsdk:"templates"`
 	Status    types.String `tfsdk:"status"`
 	Message   types.String `tfsdk:"message"`
 	CreatedAt types.String `tfsdk:"created_at"`
@@ -88,6 +89,10 @@ func (r *cloudAlertmanagerResource) Schema(_ context.Context, _ resource.SchemaR
 				Description: "Alertmanager configuration in YAML format.",
 				Required:    true,
 			},
+			"templates": schema.StringAttribute{
+				Description: "Custom Alertmanager notification template content, referenced from config as custom.tmpl in its templates: list.",
+				Optional:    true,
+			},
 			"status": schema.StringAttribute{
 				Description: "Last known health status of the notifier: 'unknown', 'error' or 'active'.",
 				Computed:    true,
@@ -133,8 +138,9 @@ func (r *cloudAlertmanagerResource) Configure(_ context.Context, req resource.Co
 
 func cloudAlertmanagerRequestFrom(plan cloudAlertmanagerResourceModel) vmcloudapi.CloudAlertmanagerRequest {
 	return vmcloudapi.CloudAlertmanagerRequest{
-		Name:   plan.Name.ValueString(),
-		Config: plan.Config.ValueString(),
+		Name:      plan.Name.ValueString(),
+		Config:    plan.Config.ValueString(),
+		Templates: plan.Templates.ValueString(),
 	}
 }
 
@@ -206,6 +212,9 @@ func (r *cloudAlertmanagerResource) Read(ctx context.Context, req resource.ReadR
 
 	state.Name = types.StringValue(am.Name)
 	state.Config = types.StringValue(am.Config)
+	if am.Templates != "" {
+		state.Templates = types.StringValue(am.Templates)
+	}
 	resp.Diagnostics.Append(state.setComputedFromAPI(ctx, am)...)
 	if resp.Diagnostics.HasError() {
 		return

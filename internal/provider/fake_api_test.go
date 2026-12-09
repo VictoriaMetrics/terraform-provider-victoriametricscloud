@@ -570,6 +570,7 @@ func (a *fakeAPI) createCloudAlertmanager(w http.ResponseWriter, r *http.Request
 		ID:        fmt.Sprintf("cloud-am-%d", a.nextID),
 		Name:      req.Name,
 		Config:    req.Config,
+		Templates: req.Templates,
 		Status:    vmcloudapi.NotifierStatusUnknown,
 		CreatedAt: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
 		UpdatedAt: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
@@ -605,6 +606,7 @@ func (a *fakeAPI) updateCloudAlertmanager(w http.ResponseWriter, r *http.Request
 	}
 	am.Name = req.Name
 	am.Config = req.Config
+	am.Templates = req.Templates
 	am.UpdatedAt = time.Date(2026, 1, 2, 3, 4, 6, 0, time.UTC)
 	a.cloudAMs[id] = am
 	for _, d := range a.deployments {
