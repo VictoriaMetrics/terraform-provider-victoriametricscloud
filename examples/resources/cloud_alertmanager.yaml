@@ -1,3 +1,5 @@
+templates:
+  - "custom.tmpl"
 route:
   receiver: default
 receivers:
@@ -5,3 +7,4 @@ receivers:
     slack_configs:
       - channel: "#alerts"
         api_url: "https://hooks.slack.com/services/XXX/YYY/ZZZ"
+        title: '{{ template "slack.title" . }}'

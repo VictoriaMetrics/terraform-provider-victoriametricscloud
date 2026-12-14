@@ -57,3 +57,45 @@ resource "victoriametricscloud_cloud_alertmanager" "test" {
 		},
 	})
 }
+
+func TestCloudAlertmanagerTemplates(t *testing.T) {
+	api := newFakeAPI(t, true)
+	const name = "victoriametricscloud_cloud_alertmanager.test"
+	config := func(title string) string {
+		return providerConfig(api) + `
+resource "victoriametricscloud_cloud_alertmanager" "test" {
+  name   = "hosted"
+  config = <<-EOT
+    route:
+      receiver: default
+    receivers:
+      - name: default
+  EOT
+  templates = "{{ define \"slack.title\" }}` + title + `{{ end }}"
+}
+`
+	}
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config("Alert"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "templates", `{{ define "slack.title" }}Alert{{ end }}`),
+				),
+			},
+			{
+				// A changed template updates in place.
+				Config: config("Alert fired"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "templates", `{{ define "slack.title" }}Alert fired{{ end }}`),
+				),
+			},
+			{
+				ResourceName:      name,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
